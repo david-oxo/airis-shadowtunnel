@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  airis-client:
+    build: .
+    container_name: airis-shadow-client
+    privileged: true
+    network_mode: "host"
+    restart: always
+    volumes:
+      - .:/app
+      - /dev/shm:/dev/shm
+      - /var/run/docker.sock:/var/run/docker.sock
+    env_file: airis_config.env
+
+  airis-server:
+    image: shadowsocks/shadowsocks-libev
+    container_name: airis-shadow-server
+    restart: always
+    ports:
+      - "${AIRIS_PORT}:${AIRIS_PORT}/tcp"
+      - "${AIRIS_PORT}:${AIRIS_PORT}/udp"
+    environment:
+      - PASSWORD=${AIRIS_PASSWORD}
+      - METHOD=${AIRIS_METHOD}
+      - SERVER_PORT=${AIRIS_PORT}
